@@ -67,7 +67,7 @@ class LogForgeParserTests(unittest.TestCase):
 
 
     def test_invalid_utf8_line_does_not_hide_following_records(self):
-        stream = io.BytesIO(b'\xff\\n{"message":"after"}\\n')
+        stream = io.BytesIO(b'\xff\n{"message":"after"}\n')
         records = list(parse_jsonl(stream, "invalid-utf8.jsonl"))
         self.assertIsInstance(records[0], ParseIssue)
         self.assertIn("UTF-8", records[0].reason)
