@@ -63,8 +63,8 @@ class LogForgeParserTests(unittest.TestCase):
         for constant in ("NaN", "Infinity", "-Infinity"):
             with self.subTest(constant=constant):
                 payload = (
-                    '{"message":"bad","value":' + constant + '}\\n'
-                    '{"message":"after"}\\n'
+                    '{"message":"bad","value":' + constant + '}\n'
+                    '{"message":"after"}\n'
                 ).encode("utf-8")
                 records = list(parse_jsonl(io.BytesIO(payload), "constants.jsonl"))
                 self.assertIsInstance(records[0], ParseIssue)
