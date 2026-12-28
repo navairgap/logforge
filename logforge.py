@@ -105,6 +105,11 @@ def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict:
     return result
 
 
+def _reject_json_constant(value: str) -> None:
+    """Reject NaN and infinities, which are not valid JSON values."""
+    raise ValueError(f"non-standard JSON constant: {value}")
+
+
 def _normalize_object(obj: object, source_path: str, line_number: int) -> ParsedLine:
     if not isinstance(obj, dict):
         return ParseIssue(source_path, line_number, "record must be a JSON object")
@@ -193,7 +198,11 @@ def parse_jsonl(
         try:
             import json
             decoded = content.decode("utf-8")
-            obj = json.loads(decoded, object_pairs_hook=_reject_duplicate_keys)
+            obj = json.loads(
+                decoded,
+                object_pairs_hook=_reject_duplicate_keys,
+                parse_constant=_reject_json_constant,
+            )
         except UnicodeDecodeError:
             yield ParseIssue(source_path, line_number, "record is not valid UTF-8")
             continue

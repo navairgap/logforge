@@ -59,6 +59,18 @@ class LogForgeParserTests(unittest.TestCase):
         self.assertEqual(len(records), 2)
         self.assertTrue(all(isinstance(record, ParseIssue) for record in records))
 
+    def test_rejects_non_standard_json_numbers_and_continues(self):
+        for constant in ("NaN", "Infinity", "-Infinity"):
+            with self.subTest(constant=constant):
+                payload = (
+                    '{"message":"bad","value":' + constant + '}\\n'
+                    '{"message":"after"}\\n'
+                ).encode("utf-8")
+                records = list(parse_jsonl(io.BytesIO(payload), "constants.jsonl"))
+                self.assertIsInstance(records[0], ParseIssue)
+                self.assertIsInstance(records[1], NormalizedEvent)
+                self.assertEqual(records[1].message, "after")
+
     def test_rejects_invalid_limit(self):
         for value in (0, -1, True, "64"):
             with self.subTest(value=value), self.assertRaises(ValueError):
